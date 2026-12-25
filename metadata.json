@@ -1,0 +1,6 @@
+{
+  "name": "Bharat Launcher",
+  "description": "Custom web launcher, mod manager, game file editor, and link hub for Bharat I with owner-only editing.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

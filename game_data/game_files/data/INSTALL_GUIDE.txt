@@ -1,0 +1,5 @@
+GTA Indian Edition - Install Guide (Build 2.4.1)
+==============================================
+1. Use the Mod Manager to scan, upload, and deploy custom mods.
+2. Enabled mods are automatically deployed to game_data/game_files/.
+3. Launch from the dashboard using the Play Bharat I button.

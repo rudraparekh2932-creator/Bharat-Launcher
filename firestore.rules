@@ -1,0 +1,281 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Identity & Validation Primitives
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Verified owner gate: blocks unverified email spoofing
+    function isOwner() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'rudraparekh2932@gmail.com';
+    }
+
+    function isValidHttpUrlOrEmpty(val) {
+      return val is string
+        && val.size() <= 500
+        && (val.size() == 0 || val.matches('^https?://.+$'));
+    }
+
+    function isValidAssetOrHttpUrl(val) {
+      return val is string
+        && val.size() >= 1
+        && val.size() <= 500
+        && (val.matches('^https?://.+$') || val.matches('^/src/assets/images/[a-zA-Z0-9_\\-.]+$'));
+    }
+
+    function isValidAssetOrHttpUrlOrEmpty(val) {
+      return val is string
+        && val.size() <= 500
+        && (val.size() == 0 || val.matches('^https?://.+$') || val.matches('^/src/assets/images/[a-zA-Z0-9_\\-.]+$'));
+    }
+
+    // Blueprint Validators
+    function isValidLauncherConfig(data) {
+      return data.title is string && data.title.size() >= 2 && data.title.size() <= 80
+        && data.tagline is string && data.tagline.size() >= 2 && data.tagline.size() <= 220
+        && data.buildVersion is string && data.buildVersion.size() >= 1 && data.buildVersion.size() <= 32
+        && data.buildVersion.matches('^[a-zA-Z0-9._\\- ]+$')
+        && data.installSize is string && data.installSize.size() >= 1 && data.installSize.size() <= 24
+        && isValidAssetOrHttpUrl(data.heroImageUrl)
+        && data.primaryLaunchSlug is string && data.primaryLaunchSlug.size() >= 1 && data.primaryLaunchSlug.size() <= 48
+        && data.primaryLaunchSlug.matches('^[a-z0-9\\-]+$')
+        && data.installerSlug is string && data.installerSlug.size() >= 1 && data.installerSlug.size() <= 48
+        && data.installerSlug.matches('^[a-z0-9\\-]+$')
+        && data.announcement is string && data.announcement.size() <= 280
+        && data.updatedBy is string && data.updatedBy == request.auth.uid
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidModItem(data) {
+      return data.name is string && data.name.size() >= 2 && data.name.size() <= 80
+        && data.category in ['Vehicles', 'Maps', 'Textures', 'Scripts', 'Audio']
+        && data.version is string && data.version.size() >= 1 && data.version.size() <= 24
+        && data.author is string && data.author.size() >= 1 && data.author.size() <= 60
+        && data.size is string && data.size.size() >= 1 && data.size.size() <= 24
+        && data.summary is string && data.summary.size() >= 2 && data.summary.size() <= 400
+        && data.installPath is string && data.installPath.size() >= 1 && data.installPath.size() <= 160
+        && isValidHttpUrlOrEmpty(data.downloadUrl)
+        && isValidAssetOrHttpUrlOrEmpty(data.imageUrl)
+        && data.enabled is bool
+        && data.loadOrder is number && data.loadOrder >= 0 && data.loadOrder <= 10000
+        && data.ownerId is string && data.ownerId == request.auth.uid
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidGameFile(data) {
+      return data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 96
+        && data.fileName.matches('^[a-zA-Z0-9._\\-]+$')
+        && data.folder in ['root', 'config', 'data', 'scripts', 'vehicles', 'mods']
+        && data.fileType in ['ini', 'json', 'xml', 'meta', 'cfg', 'txt', 'archive']
+        && data.version is string && data.version.size() >= 1 && data.version.size() <= 24
+        && data.sizeLabel is string && data.sizeLabel.size() >= 1 && data.sizeLabel.size() <= 24
+        && data.checksum is string && data.checksum.size() <= 64
+        && data.notes is string && data.notes.size() <= 400
+        && isValidHttpUrlOrEmpty(data.downloadUrl)
+        && data.content is string && data.content.size() <= 40000
+        && data.ownerId is string && data.ownerId == request.auth.uid
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRedirectLink(data) {
+      return data.slug is string && data.slug.size() >= 2 && data.slug.size() <= 48
+        && data.slug.matches('^[a-z0-9\\-]+$')
+        && data.label is string && data.label.size() >= 2 && data.label.size() <= 64
+        && data.category in ['Launch', 'Download', 'Mirror', 'Community', 'Support']
+        && data.url is string && data.url.size() >= 8 && data.url.size() <= 500
+        && data.url.matches('^https?://.+$')
+        && data.description is string && data.description.size() <= 220
+        && data.featured is bool
+        && data.ownerId is string && data.ownerId == request.auth.uid
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPatchNote(data) {
+      return data.version is string && data.version.size() >= 1 && data.version.size() <= 24
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 100
+        && data.releaseDate is string && data.releaseDate.size() >= 4 && data.releaseDate.size() <= 32
+        && data.summary is string && data.summary.size() >= 2 && data.summary.size() <= 500
+        && isValidAssetOrHttpUrlOrEmpty(data.imageUrl)
+        && data.highlights is list && data.highlights.size() <= 10
+        && (data.highlights.size() == 0 || (data.highlights[0] is string && data.highlights[0].size() <= 200))
+        && data.ownerId is string && data.ownerId == request.auth.uid
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // 1. Launcher Config (Public read, Owner-only write)
+    match /launcherConfig/{configId} {
+      allow get: if isValidId(configId);
+      allow list: if true;
+      allow create: if isOwner()
+        && isValidId(configId)
+        && isValidLauncherConfig(incoming())
+        && incoming().keys().hasAll([
+          'title', 'tagline', 'buildVersion', 'installSize', 'heroImageUrl',
+          'primaryLaunchSlug', 'installerSlug', 'announcement', 'updatedBy', 'updatedAt'
+        ])
+        && incoming().keys().hasOnly([
+          'title', 'tagline', 'buildVersion', 'installSize', 'heroImageUrl',
+          'primaryLaunchSlug', 'installerSlug', 'announcement', 'updatedBy', 'updatedAt'
+        ])
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner()
+        && isValidId(configId)
+        && isValidLauncherConfig(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'tagline', 'buildVersion', 'installSize', 'heroImageUrl',
+          'primaryLaunchSlug', 'installerSlug', 'announcement', 'updatedBy', 'updatedAt'
+        ])
+        && incoming().updatedAt == request.time;
+      allow delete: if isOwner() && isValidId(configId);
+    }
+
+    // 2. Mod Manager Catalog (Public read, Owner-only write)
+    match /mods/{modId} {
+      allow get: if isValidId(modId);
+      allow list: if true;
+      allow create: if isOwner()
+        && isValidId(modId)
+        && isValidModItem(incoming())
+        && incoming().keys().hasAll([
+          'name', 'category', 'version', 'author', 'size', 'summary', 'installPath',
+          'downloadUrl', 'imageUrl', 'enabled', 'loadOrder', 'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && incoming().keys().hasOnly([
+          'name', 'category', 'version', 'author', 'size', 'summary', 'installPath',
+          'downloadUrl', 'imageUrl', 'enabled', 'loadOrder', 'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner()
+        && isValidId(modId)
+        && isValidModItem(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['enabled', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'category', 'version', 'author', 'size', 'summary', 'installPath',
+            'downloadUrl', 'imageUrl', 'enabled', 'loadOrder', 'updatedAt'
+          ])
+        );
+      allow delete: if isOwner() && isValidId(modId);
+    }
+
+    // 3. Game Files & Inline Config Editor (Public read, Owner-only write)
+    match /gameFiles/{fileId} {
+      allow get: if isValidId(fileId);
+      allow list: if true;
+      allow create: if isOwner()
+        && isValidId(fileId)
+        && isValidGameFile(incoming())
+        && incoming().keys().hasAll([
+          'fileName', 'folder', 'fileType', 'version', 'sizeLabel', 'checksum',
+          'notes', 'downloadUrl', 'content', 'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && incoming().keys().hasOnly([
+          'fileName', 'folder', 'fileType', 'version', 'sizeLabel', 'checksum',
+          'notes', 'downloadUrl', 'content', 'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner()
+        && isValidId(fileId)
+        && isValidGameFile(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'fileName', 'folder', 'fileType', 'version', 'sizeLabel', 'checksum',
+          'notes', 'downloadUrl', 'content', 'updatedAt'
+        ]);
+      allow delete: if isOwner() && isValidId(fileId);
+    }
+
+    // 4. Redirect & Mirror Links (Public read, Owner-only write)
+    match /links/{linkId} {
+      allow get: if isValidId(linkId);
+      allow list: if true;
+      allow create: if isOwner()
+        && isValidId(linkId)
+        && isValidRedirectLink(incoming())
+        && incoming().keys().hasAll([
+          'slug', 'label', 'category', 'url', 'description',
+          'featured', 'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && incoming().keys().hasOnly([
+          'slug', 'label', 'category', 'url', 'description',
+          'featured', 'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner()
+        && isValidId(linkId)
+        && isValidRedirectLink(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'slug', 'label', 'category', 'url', 'description', 'featured', 'updatedAt'
+        ]);
+      allow delete: if isOwner() && isValidId(linkId);
+    }
+
+    // 5. Patch Notes (Public read, Owner-only write)
+    match /patchNotes/{noteId} {
+      allow get: if isValidId(noteId);
+      allow list: if true;
+      allow create: if isOwner()
+        && isValidId(noteId)
+        && isValidPatchNote(incoming())
+        && incoming().keys().hasAll([
+          'version', 'title', 'releaseDate', 'summary', 'imageUrl',
+          'highlights', 'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && incoming().keys().hasOnly([
+          'version', 'title', 'releaseDate', 'summary', 'imageUrl',
+          'highlights', 'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner()
+        && isValidId(noteId)
+        && isValidPatchNote(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'version', 'title', 'releaseDate', 'summary', 'imageUrl', 'highlights', 'updatedAt'
+        ]);
+      allow delete: if isOwner() && isValidId(noteId);
+    }
+  }
+}

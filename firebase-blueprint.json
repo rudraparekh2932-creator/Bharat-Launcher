@@ -1,0 +1,425 @@
+{
+  "entities": {
+    "LauncherConfig": {
+      "title": "LauncherConfig",
+      "description": "Public launcher branding, hero configuration, and current build summary editable only by the owner.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "maxLength": 80,
+          "minLength": 2,
+          "description": "Display title of the game edition."
+        },
+        "tagline": {
+          "type": "string",
+          "maxLength": 220,
+          "minLength": 2,
+          "description": "Hero subtitle describing the current release."
+        },
+        "buildVersion": {
+          "type": "string",
+          "maxLength": 32,
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9._\\- ]+$",
+          "description": "Current launcher/game build version label."
+        },
+        "installSize": {
+          "type": "string",
+          "maxLength": 24,
+          "minLength": 1,
+          "description": "Approximate total game size."
+        },
+        "heroImageUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "minLength": 1,
+          "description": "Hero banner image URL or local asset path."
+        },
+        "primaryLaunchSlug": {
+          "type": "string",
+          "maxLength": 48,
+          "minLength": 1,
+          "pattern": "^[a-z0-9\\-]+$",
+          "description": "Slug referencing the primary launch link document."
+        },
+        "installerSlug": {
+          "type": "string",
+          "maxLength": 48,
+          "minLength": 1,
+          "pattern": "^[a-z0-9\\-]+$",
+          "description": "Slug referencing the installer download link document."
+        },
+        "announcement": {
+          "type": "string",
+          "maxLength": 280,
+          "description": "Optional short notice displayed on the dashboard."
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1,
+          "description": "UID of the owner who last updated the configuration."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when configuration was updated."
+        }
+      },
+      "required": [
+        "title",
+        "tagline",
+        "buildVersion",
+        "installSize",
+        "heroImageUrl",
+        "primaryLaunchSlug",
+        "installerSlug",
+        "announcement",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "ModItem": {
+      "title": "ModItem",
+      "description": "A managed mod entry in the GTA Indian Edition mod manager.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 80,
+          "minLength": 2,
+          "description": "Mod display name."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Vehicles", "Maps", "Textures", "Scripts", "Audio"],
+          "description": "Mod category."
+        },
+        "version": {
+          "type": "string",
+          "maxLength": 24,
+          "minLength": 1,
+          "description": "Mod version string."
+        },
+        "author": {
+          "type": "string",
+          "maxLength": 60,
+          "minLength": 1,
+          "description": "Creator or pack maintainer."
+        },
+        "size": {
+          "type": "string",
+          "maxLength": 24,
+          "minLength": 1,
+          "description": "Formatted file size (e.g. 420 MB)."
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 400,
+          "minLength": 2,
+          "description": "Short description of what the mod changes."
+        },
+        "installPath": {
+          "type": "string",
+          "maxLength": 160,
+          "minLength": 1,
+          "description": "Relative target folder inside the game directory."
+        },
+        "downloadUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Verified http/https download or mirror URL."
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional preview image path or URL."
+        },
+        "enabled": {
+          "type": "boolean",
+          "description": "Whether the mod is active in the launcher loadout."
+        },
+        "loadOrder": {
+          "type": "number",
+          "description": "Integer priority order for loading mods."
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1,
+          "description": "UID of the owner account."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "name",
+        "category",
+        "version",
+        "author",
+        "size",
+        "summary",
+        "installPath",
+        "downloadUrl",
+        "imageUrl",
+        "enabled",
+        "loadOrder",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GameFile": {
+      "title": "GameFile",
+      "description": "A managed game configuration, manifest, or mirror-linked file editable only by the owner.",
+      "type": "object",
+      "properties": {
+        "fileName": {
+          "type": "string",
+          "maxLength": 96,
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9._\\-]+$",
+          "description": "File name including extension."
+        },
+        "folder": {
+          "type": "string",
+          "enum": ["root", "config", "data", "scripts", "vehicles", "mods"],
+          "description": "Game directory bucket."
+        },
+        "fileType": {
+          "type": "string",
+          "enum": ["ini", "json", "xml", "meta", "cfg", "txt", "archive"],
+          "description": "File format."
+        },
+        "version": {
+          "type": "string",
+          "maxLength": 24,
+          "minLength": 1,
+          "description": "Revision tag for this file."
+        },
+        "sizeLabel": {
+          "type": "string",
+          "maxLength": 24,
+          "minLength": 1,
+          "description": "Human-readable file size."
+        },
+        "checksum": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Optional SHA-256 or short integrity hash."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 400,
+          "description": "Purpose or instructions for this file."
+        },
+        "downloadUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional external http/https mirror URL for binary/archive downloads."
+        },
+        "content": {
+          "type": "string",
+          "maxLength": 40000,
+          "description": "Editable inline text contents for config/data/script files."
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1,
+          "description": "UID of the owner account."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "fileName",
+        "folder",
+        "fileType",
+        "version",
+        "sizeLabel",
+        "checksum",
+        "notes",
+        "downloadUrl",
+        "content",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RedirectLink": {
+      "title": "RedirectLink",
+      "description": "A launcher redirect or mirror link destination configurable only by the owner.",
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string",
+          "maxLength": 48,
+          "minLength": 2,
+          "pattern": "^[a-z0-9\\-]+$",
+          "description": "Unique redirect slug used in /?go=<slug>."
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 64,
+          "minLength": 2,
+          "description": "Human-friendly button/link label."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Launch", "Download", "Mirror", "Community", "Support"],
+          "description": "Link group."
+        },
+        "url": {
+          "type": "string",
+          "maxLength": 500,
+          "minLength": 8,
+          "pattern": "^https?://.+$",
+          "description": "Validated destination URL (http or https only)."
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 220,
+          "description": "Short note describing where this link sends players."
+        },
+        "featured": {
+          "type": "boolean",
+          "description": "Show prominently on the launcher dashboard."
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1,
+          "description": "UID of the owner account."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "slug",
+        "label",
+        "category",
+        "url",
+        "description",
+        "featured",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PatchNote": {
+      "title": "PatchNote",
+      "description": "Release notes and changelog entries for GTA Indian Edition.",
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "string",
+          "maxLength": 24,
+          "minLength": 1,
+          "description": "Release tag."
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 2,
+          "description": "Headline for the release."
+        },
+        "releaseDate": {
+          "type": "string",
+          "maxLength": 32,
+          "minLength": 4,
+          "description": "Display release date."
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 500,
+          "minLength": 2,
+          "description": "Summary of changes."
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional preview image path or URL."
+        },
+        "highlights": {
+          "type": "array",
+          "description": "Up to 10 concise bullet highlights."
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1,
+          "description": "UID of the owner account."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "version",
+        "title",
+        "releaseDate",
+        "summary",
+        "imageUrl",
+        "highlights",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/launcherConfig/{configId}": {
+      "schema": { "$ref": "#/entities/LauncherConfig" },
+      "description": "Public launcher configuration document (default id: main). Read public, write owner-only."
+    },
+    "/mods/{modId}": {
+      "schema": { "$ref": "#/entities/ModItem" },
+      "description": "Mod manager catalog entries. Read public, write owner-only."
+    },
+    "/gameFiles/{fileId}": {
+      "schema": { "$ref": "#/entities/GameFile" },
+      "description": "Managed game files and editable config/data contents. Read public, write owner-only."
+    },
+    "/links/{linkId}": {
+      "schema": { "$ref": "#/entities/RedirectLink" },
+      "description": "Launcher redirect and download links. Read public, write owner-only."
+    },
+    "/patchNotes/{noteId}": {
+      "schema": { "$ref": "#/entities/PatchNote" },
+      "description": "Release notes timeline. Read public, write owner-only."
+    }
+  }
+}
